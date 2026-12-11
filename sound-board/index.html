@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tap to Hear · Open Traces</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; background: #fff; }
+    body { margin: 0; }
+    main {
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      justify-items: center;
+      padding-top: max(env(safe-area-inset-top), clamp(12px, 4svh, 40px));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    h1 { margin: 0; }
+    h1 img { display: block; width: clamp(160px, 60vw, 280px); height: auto; }
+    .board {
+      position: relative;
+      align-self: center;
+      justify-self: start;
+      width: min(calc(100% - 5mm), 81svh);
+      margin-left: max(5mm, calc((100% - 81svh) / 2));
+    }
+    .art { width: 100%; display: block; height: auto; }
+    button {
+      appearance: none;
+      position: absolute;
+      top: var(--row);
+      left: 89.9441%;
+      width: max(44px, 11.18%);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 0;
+      padding: 0;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible { outline: 2px solid #675800; outline-offset: 2px; }
+    button.playing::after {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border: 2px solid #edc500;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ripple 1s ease-out infinite;
+    }
+    @keyframes ripple {
+      from { transform: scale(.55); opacity: .9; }
+      to { transform: scale(1.55); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button.playing::after { animation: none; }
+    }
+    #status:empty { display: none; }
+    #status { text-align: center; font: 1rem system-ui; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><img src="./tap-to-hear.png" alt="Tap to hear" width="1088" height="272"></h1>
+    <div class="board" role="group" aria-label="Open Traces sound board">
+      <img class="art" src="./sound-board.webp" alt="Five rows of sound studies showing function, association, color or gradient, and envelope." width="2685" height="2700">
+      <button style="--row:11.6667%" data-sound="1" aria-label="Play sound 1"></button>
+      <button style="--row:30.8889%" data-sound="2" aria-label="Play sound 2"></button>
+      <button style="--row:51.3333%" data-sound="3" aria-label="Play sound 3"></button>
+      <button style="--row:70.7778%" data-sound="4" aria-label="Play sound 4"></button>
+      <button style="--row:90.2222%" data-sound="5" aria-label="Play sound 5"></button>
+    </div>
+    <div id="status" role="status"></div>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('[data-sound]');
+    const status = document.querySelector('#status');
+    const player = new Audio();
+    let active = null;
+    let attempt = 0;
+
+    function clearHighlight() {
+      active?.classList.remove('playing');
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const request = ++attempt;
+        status.textContent = '';
+        clearHighlight();
+        player.pause();
+        if (button !== active || player.error) {
+          player.src = './sounds/' + button.dataset.sound + '.mp3';
+        } else {
+          player.currentTime = 0;
+        }
+        active = button;
+        player.play().then(() => {
+          if (request === attempt && !player.ended) button.classList.add('playing');
+        }).catch(() => {
+          if (request === attempt) status.textContent = 'Tap the dot to try again.';
+        });
+      });
+    }
+    player.addEventListener('ended', () => { if (player.ended) clearHighlight(); });
+    player.addEventListener('error', () => {
+      clearHighlight();
+      status.textContent = 'Tap the dot to try again.';
+    });
+  </script>
+</body>
+</html>
