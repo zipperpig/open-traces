@@ -32,6 +32,14 @@
       height: auto;
       pointer-events: none;
     }
+    .tap-hint {
+      grid-row: 3;
+      align-self: start;
+      display: block;
+      width: min(55vw, 222px, 36vh);
+      height: auto;
+      pointer-events: none;
+    }
     video {
       grid-row: 2;
       display: block;
@@ -48,6 +56,7 @@
     <img class="title" src="./to-share-title.png" alt="To Share" width="1204" height="324">
     <video playsinline webkit-playsinline preload="auto" disablepictureinpicture
            poster="./poster.jpg" src="./to-share.mp4" aria-hidden="true"></video>
+    <img class="tap-hint" src="../assets/tap-to-hear.png" alt="" width="840" height="272">
   </button>
   <script>
     const stage = document.querySelector('button');
